@@ -659,6 +659,34 @@ docs = ["sphinx[markdown]>=7"]
     }
 
     #[test]
+    fn uses_first_non_null_requires_python_from_release_files() {
+        let json = r#"
+        {
+            "info": {
+                "name": "example",
+                "version": "1.0.0"
+            },
+            "releases": {
+                "1.0.0": [
+                    {"requires_python": null},
+                    {"requires_python": ">=3.8"},
+                    {"requires_python": ">=3.10"}
+                ]
+            }
+        }
+        "#;
+
+        let metadata = super::parse_pypi_metadata(json).unwrap();
+        let release = metadata
+            .releases
+            .iter()
+            .find(|release| release.version == "1.0.0")
+            .unwrap();
+
+        assert_eq!(release.requires_python.as_deref(), Some(">=3.8"));
+    }
+
+    #[test]
     fn parses_yanked_state_only_when_all_release_files_are_yanked() {
         let json = r#"
         {
