@@ -1244,6 +1244,8 @@ mod tests {
             ("!=3.9.2", CompatibilityStatus::Compatible),
             ("<3.9.0", CompatibilityStatus::Incompatible),
             ("<=3.9.0", CompatibilityStatus::Compatible),
+            (">3.9.0", CompatibilityStatus::Incompatible),
+            (">=3.9.0", CompatibilityStatus::Compatible),
         ];
 
         for (requirement, expected_status) in cases {

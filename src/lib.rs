@@ -108,6 +108,30 @@ mod tests {
         .unwrap()
     }
 
+    fn test_marker_environment_with_full_version(
+        python_full_version: &str,
+    ) -> pep508_rs::MarkerEnvironment {
+        let mut version_parts = python_full_version.split('.');
+        let major = version_parts.next().expect("full version includes a major");
+        let minor = version_parts.next().expect("full version includes a minor");
+        let python_version = format!("{major}.{minor}");
+
+        pep508_rs::MarkerEnvironment::try_from(pep508_rs::MarkerEnvironmentBuilder {
+            implementation_name: "cpython",
+            implementation_version: python_full_version,
+            os_name: "posix",
+            platform_machine: "x86_64",
+            platform_python_implementation: "CPython",
+            platform_release: "test",
+            platform_system: "Linux",
+            platform_version: "test",
+            python_full_version,
+            python_version: &python_version,
+            sys_platform: "linux",
+        })
+        .unwrap()
+    }
+
     // Verify that running without arguments selects the help command.
 
     #[test]
@@ -167,6 +191,13 @@ mod tests {
                 "{valid_name:?} must be accepted"
             );
         }
+    }
+
+    #[test]
+    fn requirement_names_reject_non_ascii_and_internal_whitespace() {
+        assert_eq!(parse_requirement(" example ").unwrap().name, "example");
+        assert!(parse_requirement("example package").is_err());
+        assert!(parse_requirement("exämple").is_err());
     }
 
     // Verify parsing requirement with canonical name without changing other fields.
@@ -1846,6 +1877,76 @@ docs = ["sphinx[markdown]>=7"]
         assert!(!package_version_satisfies("1.0+local", "!=1.0"));
     }
 
+    #[test]
+    fn epoch_versions_match_and_order_by_epoch() {
+        let cases = [
+            ("2.0", "==0!2.0", true),
+            ("1!2.0", "==2.0", false),
+            ("1!2.0", "==1!2.0", true),
+            ("1!2.0", "!=2.0", true),
+            ("1!0.0", ">999999.0", true),
+            ("0!999999.0", "<1!0.0", true),
+            ("1!0.0", "<=1!0.0", true),
+            ("1!0.0", ">=2!0.0", false),
+            ("1!2.5", "~=1!2.0", true),
+            ("1!3.0", "~=1!2.0", false),
+        ];
+
+        for (version, specifier, expected) in cases {
+            assert_eq!(
+                package_version_satisfies(version, specifier),
+                expected,
+                "specifier {specifier:?} with candidate {version:?}"
+            );
+        }
+
+        for specifier in ["==1!!2.0", ">=!2.0", "<=1!2.0!"] {
+            assert!(
+                super::package_version_satisfies("1!2.0", specifier).is_err(),
+                "malformed epoch specifier {specifier:?} should be rejected"
+            );
+        }
+    }
+
+    #[test]
+    fn local_versions_follow_pep440_matching_and_ordering() {
+        use super::compare_versions;
+        use std::cmp::Ordering;
+
+        let cases = [
+            ("1.0", "==1.0", true),
+            ("1.0+vendor", "==1.0+vendor", true),
+            ("1.0+vendor.1", "==1.0", true),
+            ("1.0+vendor.1", "!=1.0", false),
+            ("1.0+vendor.1", "==1.0+vendor.1", true),
+            ("1.0+vendor.1", "==1.0+vendor.2", false),
+            ("1.0+Vendor_1", "==1.0+vendor.1", true),
+            ("1.0+vendor.1", "<1.0", false),
+            ("1.0+vendor.1", ">=1.0", true),
+        ];
+
+        for (version, specifier, expected) in cases {
+            assert_eq!(
+                package_version_satisfies(version, specifier),
+                expected,
+                "specifier {specifier:?} with candidate {version:?}"
+            );
+        }
+
+        assert_eq!(
+            compare_versions("1.0+vendor.2", "1.0+vendor.10"),
+            Ordering::Less
+        );
+        assert_eq!(
+            compare_versions("1.0+vendor.10", "1.0+vendor.2"),
+            Ordering::Greater
+        );
+        assert_eq!(
+            compare_versions("1.0+vendor.alpha", "1.0+vendor.beta"),
+            Ordering::Less
+        );
+    }
+
     // Verify version behavior for operators match nonmatch and boundary cases.
 
     #[test]
@@ -2471,6 +2572,28 @@ docs = ["sphinx[markdown]>=7"]
         assert!(dependencies.iter().any(|dependency| {
             dependency.name == "requests" && dependency.extras == vec!["socks"]
         }));
+
+        fs::remove_dir_all(project).unwrap();
+    }
+
+    #[test]
+    fn package_extras_are_not_confused_with_hyphenated_package_names() {
+        let project = temporary_project();
+        fs::write(project.join("requirements.txt"), "pkg[foo]\npkg-foo\n").unwrap();
+
+        let dependencies = discover_dependencies(&project).unwrap();
+
+        assert_eq!(dependencies.len(), 2);
+        assert!(
+            dependencies
+                .iter()
+                .any(|dependency| { dependency.name == "pkg" && dependency.extras == vec!["foo"] })
+        );
+        assert!(
+            dependencies
+                .iter()
+                .any(|dependency| { dependency.name == "pkg-foo" && dependency.extras.is_empty() })
+        );
 
         fs::remove_dir_all(project).unwrap();
     }
@@ -3324,16 +3447,17 @@ dependencies = ["requests>=2.0"]
     fn reports_invalid_requirements_environment_markers_with_source_location() {
         let project = temporary_project();
 
-        fs::write(
-            project.join("requirements.txt"),
-            "requests>=2.0; python_version >>> \"3.10\"\nflask==3.0\n",
-        )
-        .unwrap();
+        for marker in ["python_version >>> \"3.10\"", "unknown_marker == \"value\""] {
+            fs::write(
+                project.join("requirements.txt"),
+                format!("requests>=2.0; {marker}\nflask==3.0\n"),
+            )
+            .unwrap();
 
-        let error = discover_dependencies(&project).unwrap_err();
-
-        assert!(error.contains("requirements.txt:1"));
-        assert!(error.contains("python_version >>>"));
+            let error = discover_dependencies(&project).unwrap_err();
+            assert!(error.contains("requirements.txt:1"));
+            assert!(error.contains(marker));
+        }
 
         fs::remove_dir_all(project).unwrap();
     }
@@ -3529,6 +3653,46 @@ dependencies = ["requests>=2.0"]
 
         assert!(dependency_applies_to_environment(&dependency, &python312).unwrap());
         assert!(!dependency_applies_to_environment(&dependency, &python39).unwrap());
+    }
+
+    #[test]
+    fn marker_python_versions_order_patch_and_minor_boundaries_semantically() {
+        let dependency = Dependency {
+            name: "example".to_owned(),
+            extras: vec![],
+            specifier: None,
+            url: None,
+            marker: Some("python_full_version < '3.10.0'".to_owned()),
+            source: std::path::PathBuf::from("requirements.txt"),
+        };
+        let python399 = test_marker_environment_with_full_version("3.9.9");
+        let python3100 = test_marker_environment_with_full_version("3.10.0");
+
+        assert!(dependency_applies_to_environment(&dependency, &python399).unwrap());
+        assert!(!dependency_applies_to_environment(&dependency, &python3100).unwrap());
+    }
+
+    #[test]
+    fn candidate_marker_evaluation_clones_environment_and_uses_representative_patch() {
+        let dependency = Dependency {
+            name: "example".to_owned(),
+            extras: vec![],
+            specifier: None,
+            url: None,
+            marker: Some("python_full_version == '3.10.0'".to_owned()),
+            source: std::path::PathBuf::from("requirements.txt"),
+        };
+        let environment = test_marker_environment_with_full_version("3.9.9");
+
+        assert!(
+            crate::dependencies::dependency_applies_to_python_version(
+                &dependency,
+                &environment,
+                "3.10",
+            )
+            .unwrap()
+        );
+        assert_eq!(environment.python_full_version().to_string(), "3.9.9");
     }
 
     // Verify dependency-marker behavior for marker returns error for invalid expression.

@@ -116,8 +116,8 @@ automatically.
   - [x] Retain extras when the requirement also has a version specifier and marker.
   - [x] Reject empty extras, missing closing brackets, empty comma-separated entries, and trailing text.
   - [x] Keep same-package declarations with different extras as distinct dependencies.
-- [x] Parse direct URL requirements.
-  - [x] Preserve package names and supported HTTP(S), file, and VCS direct-reference strings.
+- [/] Parse direct URL requirements.
+  - [/] Preserve package names and supported HTTP(S), file, and VCS direct-reference strings.
   - [x] Validate complete URL syntax and reject empty/malformed authorities, paths, or fragments.
   - [x] Preserve source-specific direct-reference fields and report unsupported schemes instead of silently skipping them.
 - [x] Handle Git/VS references where supported.
@@ -127,19 +127,19 @@ automatically.
   - [x] Retain editable Git extras and combined `egg`/subdirectory fragments.
   - [x] Discover supported Mercurial, Subversion, and Bazaar direct-reference schemes.
   - [x] Cover Git revision identifiers in the tested branch, tag, and commit formats.
-- [x] Handle local paths and editable installs where supported.
+- [/] Handle local paths and editable installs where supported.
   - [x] Handle editable VCS references with valid `#egg=` metadata.
   - [x] Recognize local path requirement syntax separately from unsupported pip options.
   - [x] Resolve relative local paths against the containing requirements file.
   - [x] Read local project metadata without executing project code.
   - [x] Define and implement editable local project behavior when metadata is unavailable.
-  - [x] Return a contextual unsupported/invalid-input error rather than silently dropping an unparseable local requirement.
+  - [ ] Return a contextual unsupported/invalid-input error rather than silently dropping an unparseable local requirement.
   - [x] Test absolute, relative, missing, unreadable, and editable local paths in temporary projects.
-- [/] Recognize valid package-name punctuation.
+- [x] Recognize valid package-name punctuation.
   - [x] Accept ASCII letters, digits, dot, underscore, and hyphen in the parser.
   - [x] Test leading/trailing punctuation and consecutive punctuation against the PEP 508 grammar.
-  - [ ] Test non-ASCII and whitespace behavior against the accepted grammar.
-  - [ ] Normalize valid punctuation variants only at package-identity boundaries.
+  - [x] Test non-ASCII and whitespace behavior against the accepted grammar.
+  - [x] Normalize valid punctuation variants only at package-identity boundaries.
 - [/] Support standard PEP 508 requirement syntax.
   - [x] Parse common requirement names, extras, specifiers, direct URLs, and markers.
   - [ ] Use a single PEP 508 parser as the source of truth for requirements and preserve parsed fields.
@@ -234,19 +234,19 @@ automatically.
   - [x] Test accepted aliases and omitted/explicit serial behavior.
   - [x] Test numeric serial ordering and malformed suffix rejection.
   - [x] Test ordering against dev, final, and post releases.
-- [ ] Support epochs, such as `1!2.0`.
-  - [ ] Parse epoch serials and reject malformed or repeated separators.
-  - [ ] Compare epochs before release segments for every supported operator.
-  - [ ] Test omitted epoch equivalence to epoch zero and distinct nonzero epochs.
-- [ ] Support local versions, such as `1.0+vendor.1`.
-  - [ ] Parse local segments and normalize their case and separators.
-  - [ ] Compare numeric and lexical local segments using PEP 440 ordering.
-  - [ ] Implement local-version matching rules for equality and ordered specifiers.
-  - [ ] Test absent local labels, one label, and multi-segment labels.
-- [ ] Implement PEP 440 normalization and equivalence rules.
-  - [ ] Centralize semantic operations on `pep440_rs::Version` and `VersionSpecifier` where supported.
-  - [ ] Normalize release, epoch, pre/dev/post, and local components through the parser.
-  - [ ] Test case/separator aliases, implicit release zeros, and equivalent normalized strings.
+- [x] Support epochs, such as `1!2.0`.
+  - [x] Parse epoch serials and reject malformed or repeated separators.
+  - [x] Compare epochs before release segments for every supported operator.
+  - [x] Test omitted epoch equivalence to epoch zero and distinct nonzero epochs.
+- [x] Support local versions, such as `1.0+vendor.1`.
+  - [x] Parse local segments and normalize their case and separators.
+  - [x] Compare numeric and lexical local segments using PEP 440 ordering.
+  - [x] Implement local-version matching rules for equality and ordered specifiers.
+  - [x] Test absent local labels, one label, and multi-segment labels.
+- [/] Implement PEP 440 normalization and equivalence rules.
+  - [x] Centralize semantic operations on `pep440_rs::Version` and `VersionSpecifier` where supported.
+  - [x] Normalize release, epoch, pre/dev/post, and local components through the parser.
+  - [x] Test case/separator aliases, implicit release zeros, and equivalent normalized strings.
   - [ ] Remove custom permissive version parsing after all callers use validated PEP 440 types.
 - [/] Handle invalid version strings without panics.
   - [x] Reject some malformed specifiers safely in current tests.
@@ -261,14 +261,14 @@ automatically.
 - [/] Parse marker expressions after semicolons.
   - [x] Parse marker syntax through `pep508_rs` and reject invalid expressions during discovery.
   - [ ] Parse the complete PEP 508 requirement once and retain its typed marker expression.
-  - [ ] Preserve parser cause, source file, line, and original text instead of silently skipping.
+  - [x] Preserve parser cause, source file, line, and original text instead of silently skipping.
   - [ ] Test escaped strings, quotes, whitespace, nested grouping, and malformed syntax.
-- [/] Support `python_version` and `python_full_version`.
+- [x] Support `python_version` and `python_full_version`.
   - [x] Evaluate both variables using candidate marker environments in tested library paths.
-  - [ ] Derive normalized `major.minor` for each candidate's `python_version`.
-  - [ ] Preserve the available patch version for `python_full_version` and document fallback behavior.
-  - [ ] Test 3.9.9/3.10.0 ordering, patch boundaries, and cloned candidate environments.
-  - [ ] Connect candidate-aware marker filtering to the CLI analysis flow.
+  - [x] Derive normalized `major.minor` for each candidate's `python_version`.
+  - [x] Preserve the available patch version for `python_full_version` and document fallback behavior.
+  - [x] Test 3.9.9/3.10.0 ordering, patch boundaries, and cloned candidate environments.
+  - [x] Connect candidate-aware marker filtering to the CLI analysis flow.
 - [/] Support parentheses and boolean grouping.
   - [x] Cover grouping and precedence with marker unit tests.
   - [ ] Test nested parentheses at multiple depths and reject unbalanced delimiters.
@@ -307,11 +307,11 @@ automatically.
   - [ ] Enumerate fields supported by the pinned `pep508_rs` version.
   - [ ] Map each field from target input or a documented unknown/default policy.
   - [ ] Add a conformance case showing each field can change evaluation.
-- [/] Handle unknown variables and invalid expressions safely.
+- [x] Handle unknown variables and invalid expressions safely.
   - [x] Return marker parse/evaluation errors from the library helpers without panicking.
-  - [ ] Reject unknown identifiers at parse time and retain the parser's error cause.
-  - [ ] Propagate marker errors through discovery, analysis, and CLI with source locations.
-  - [ ] Test malformed markers after valid entries and ensure no partial-success report is emitted.
+  - [x] Reject unknown identifiers at parse time and retain the parser's error cause.
+  - [x] Propagate marker errors through discovery, analysis, and CLI with source locations.
+  - [x] Test malformed markers after valid entries and ensure no partial-success report is emitted.
 
 ---
 
@@ -412,12 +412,12 @@ automatically.
   - [x] Parse package names and version specifiers from those entries.
   - [x] Normalize discovered names and retain the `pyproject.toml` source path.
   - [x] Verify unpinned and version-constrained entries are both represented in the result.
-- [x] Read optional-dependency groups from `pyproject.toml`.
+- [/] Read optional-dependency groups from `pyproject.toml`.
   - [x] Parse and validate the `project.optional-dependencies` table and each PEP 508 entry.
   - [x] Add a library option to select optional groups explicitly.
   - [x] Add a CLI option to select one or more groups and reject unknown group names.
   - [x] Activate dependencies from selected groups only and test default exclusion.
-  - [x] Test a selected group's marker and extra behavior in the compatibility result.
+  - [/] Test a selected group's marker and extra behavior in the compatibility result.
 - [x] Read PEP 621 `requires-python`.
   - [x] Parse the `[project].requires-python` field as a validated PEP 440 specifier set.
   - [x] Reject malformed values with `pyproject.toml` context.
@@ -463,8 +463,8 @@ automatically.
 
 - [/] Normalize package names according to Python packaging rules.
   - [x] Lowercase names and normalize some separators for PyPI queries.
-  - [ ] Normalize parsed dependency names at model construction.
-  - [ ] Normalize PyPI lookup keys using the exact same helper.
+  - [x] Normalize parsed dependency names at model construction.
+  - [x] Normalize PyPI lookup keys using the exact same helper.
   - [ ] Preserve the user's original spelling for display and diagnostics.
   - [ ] Test equivalent names across requirement, metadata, merge, and output paths.
 - [ ] Merge equivalent names such as `my_package` and `my-package`.
@@ -474,10 +474,10 @@ automatically.
   - [ ] Verify names that are not equivalent remain distinct.
 - [/] Distinguish extras from separate package names.
   - [x] Store extras separately from the base package name on parsed dependencies.
-  - [ ] Include extras in requirement request identity without changing canonical base package identity.
+  - [x] Include extras in requirement request identity without changing canonical base package identity.
   - [ ] Normalize and deduplicate extras according to PEP 508 rules.
   - [ ] Propagate extras only along the dependency edge that requested them.
-  - [ ] Test that `pkg[foo]` and package `pkg-foo` are never conflated.
+  - [x] Test that `pkg[foo]` and package `pkg-foo` are never conflated.
 - [ ] Merge duplicate dependencies from multiple files appropriately.
   - [ ] Merge exact duplicates while retaining all provenance.
   - [ ] Intersect distinct compatible specifiers for the same active marker context.
@@ -553,22 +553,22 @@ automatically.
   - [x] Test a candidate excluded by project metadata and another excluded by a dependency.
 - [/] Handle lower and upper bounds correctly.
   - [x] Evaluate common lower/upper `Requires-Python` bounds against candidates.
-  - [ ] Evaluate strict/inclusive lower and upper bounds at exact boundaries.
+  - [x] Evaluate strict/inclusive lower and upper bounds at exact boundaries.
   - [ ] Support wildcard, prerelease, and epoch bounds according to PEP 440.
   - [ ] Replace custom version comparisons with validated PEP 440 matching.
 - [ ] Represent disjoint compatible ranges if needed.
   - [ ] Store a specifier set without reducing it to a single minimum/maximum interval.
   - [ ] Evaluate exclusions and unions for each candidate independently.
   - [ ] Test ranges such as `>=3.8,<3.10` plus `>=3.12` and explicit exclusions.
-- [ ] Explain why a Python version was excluded.
-  - [ ] Record each rule that rejects a candidate (project, marker, package release, or constraint).
-  - [ ] Render a stable machine-readable reason code and human-readable explanation.
-  - [ ] Test candidates rejected by one rule and candidates rejected by multiple rules.
-- [ ] Distinguish explicit project restrictions from dependency
+- [/] Explain why a Python version was excluded.
+  - [/] Record each rule that rejects a candidate (project, marker, package release, or constraint).
+  - [/] Render a stable machine-readable reason code and human-readable explanation.
+  - [/] Test candidates rejected by one rule and candidates rejected by multiple rules.
+- [/] Distinguish explicit project restrictions from dependency
       conflicts.
-  - [ ] Assign distinct result reasons to project range, marker, release metadata, and solver conflict.
-  - [ ] Preserve the original metadata expression for the explanation.
-  - [ ] Test that identical excluded versions with different causes produce different reason codes.
+  - [/] Assign distinct result reasons to project range, marker, release metadata, and solver conflict.
+  - [x] Preserve the original project metadata expression for the explanation.
+  - [/] Test that identical excluded versions with different causes produce different reason codes.
 
 ---
 
@@ -576,24 +576,24 @@ automatically.
 
 - [/] Report compatible candidate Python versions.
   - [x] Print candidate versions surviving selected release metadata in the CLI.
-  - [ ] Return a typed per-candidate result before formatting CLI output.
-  - [ ] Include only candidates for which all active dependency constraints are satisfied.
-  - [ ] Include active markers, selected releases, and evidence used for each compatible result.
+  - [x] Return a typed per-candidate result before formatting CLI output.
+  - [x] Include only candidates for which all active dependency constraints are satisfied.
+  - [x] Include active markers, selected releases, and evidence used for each compatible result.
   - [ ] Test exact human-readable output for a fully compatible fixture.
-- [ ] Report incompatible candidates separately.
+- [/] Report incompatible candidates separately.
   - [ ] Return incompatible candidates separately from compatible and unknown candidates.
-  - [ ] Attach one or more structured failure reasons to each incompatible candidate.
+  - [x] Attach one or more structured failure reasons to each incompatible candidate.
   - [ ] Test that no-candidate and partially-compatible projects report all candidate groups.
-- [/] Define behavior when no candidate is compatible.
+- [x] Define behavior when no candidate is compatible.
   - [x] Print `None` when the current candidate computation returns no compatible versions.
-  - [ ] Return incompatible only when evidence proves every candidate fails.
-  - [ ] Return unknown when missing metadata prevents a conclusion for any potentially compatible candidate.
-  - [ ] Define exit status and output for fully incompatible versus fully unknown analyses.
+  - [x] Return incompatible only when evidence proves every candidate fails.
+  - [x] Return unknown when missing metadata prevents a conclusion for any potentially compatible candidate.
+  - [x] Define exit status and output for fully incompatible versus fully unknown analyses.
 - [/] Define behavior when metadata is incomplete.
   - [x] Print PyPI lookup failures as unavailable for individual dependencies.
   - [ ] Represent missing, malformed, and network-unavailable metadata as distinct unknown causes.
-  - [ ] Do not treat unknown metadata as compatible or as proven incompatible.
-  - [ ] Report which candidates/dependencies are affected and what data is missing.
+  - [x] Do not treat unknown metadata as compatible or as proven incompatible.
+  - [x] Report which candidates/dependencies are affected and what data is missing.
 - [ ] Explain the scope of the result: declared compatibility versus
       guaranteed runtime success.
   - [ ] Label every user-facing result as metadata/declaration compatibility.
@@ -617,24 +617,24 @@ automatically.
   - [ ] Preserve all file-level `requires_python` values for a release rather than selecting the first silently.
   - [ ] Define release-level aggregation when wheel/sdist files disagree or omit the field.
   - [ ] Test empty releases, mixed missing/present values, and conflicting file metadata.
-- [/] Reject releases whose declared Python range excludes the
+- [x] Reject releases whose declared Python range excludes the
   candidate.
   - [x] Apply selected release `Requires-Python` bounds when building the aggregate candidate list.
-  - [ ] Parse each release's `Requires-Python` into a validated PEP 440 specifier set.
-  - [ ] Filter release candidates against the target Python before choosing the newest candidate.
-  - [ ] Fall back to an older matching release when the newest release excludes the target.
-  - [ ] Test no matching version, matching version with unsupported Python, and older compatible fallback.
+  - [x] Parse each release's `Requires-Python` into a validated PEP 440 specifier set.
+  - [x] Filter release candidates against the target Python before choosing the newest candidate.
+  - [x] Fall back to an older matching release when the newest release excludes the target.
+  - [x] Test no matching version, matching version with unsupported Python, and older compatible fallback.
 - [/] Handle missing or malformed metadata.
   - [x] Return errors for malformed JSON and unavailable HTTP responses.
   - [ ] Distinguish missing `Requires-Python` from unrestricted only when policy explicitly allows that inference.
-  - [ ] Treat malformed `Requires-Python` as unknown/error, never as unrestricted.
+  - [x] Treat malformed `Requires-Python` as unknown/error, never as unrestricted.
   - [ ] Preserve missing/malformed/network failure causes in typed results.
   - [ ] Test each metadata failure class through selection and CLI reporting.
-- [ ] Handle yanked releases appropriately.
-  - [ ] Parse yanked state and yank reason from each release file's metadata.
-  - [ ] Exclude yanked releases by default while allowing only the explicitly specified pin/override policy.
-  - [ ] Explain yanked fallback or rejection in selection results.
-  - [ ] Test yanked latest, yanked exact pin, and non-yanked older fallback.
+- [x] Handle yanked releases appropriately.
+  - [x] Parse yanked state and yank reason from each release file's metadata.
+  - [x] Exclude yanked releases by default while allowing only the explicitly specified pin/override policy.
+  - [x] Explain yanked fallback or rejection in selection results.
+  - [x] Test yanked latest, yanked exact pin, and non-yanked older fallback.
 - [/] Define prerelease and development-release selection policy.
   - [x] Prefer stable matching package versions, falling back to prereleases if needed.
   - [ ] Specify when a user constraint explicitly permits prereleases.
@@ -670,8 +670,8 @@ automatically.
 - [/] Find releases satisfying all applicable specifiers.
   - [x] Select the newest stable release satisfying the current single specifier.
   - [ ] Intersect all direct/constraint specifier sets before querying candidate releases.
-  - [ ] Compare release versions using complete PEP 440 semantics.
-  - [ ] Return a structured no-match cause distinguishing invalid range from empty result.
+  - [x] Compare release versions using complete PEP 440 semantics.
+  - [x] Return a structured no-match cause distinguishing invalid range from empty result.
   - [ ] Test exact pin, bounded range, exclusions, wildcard, prerelease, and no match.
 - [ ] Combine release metadata with marker evaluation.
   - [ ] Evaluate dependency marker for the target Python/platform/extra before release selection.
@@ -680,18 +680,18 @@ automatically.
 - [/] Do not treat a matching version number as proof of Python
   compatibility.
   - [x] Check selected releases' declared `Requires-Python` bounds in the aggregate candidate calculation.
-  - [ ] Filter/select releases independently for each target Python candidate.
+  - [x] Filter/select releases independently for each target Python candidate.
   - [ ] Require explicit evidence of Python support for a compatible classification.
   - [ ] Propagate missing/malformed `Requires-Python` as unknown according to documented policy.
-  - [ ] Test a newer incompatible release with an older compatible fallback.
-- [/] Detect packages with no compatible release.
+  - [x] Test a newer incompatible release with an older compatible fallback.
+- [x] Detect packages with no compatible release.
   - [x] Return no selection when no fetched release matches the supplied specifier.
-  - [ ] Distinguish no version satisfying the package range from all matching versions excluding Python.
-  - [ ] Distinguish both proven failures from unknown caused by missing metadata.
-  - [ ] Test all three cases and verify their separate reason codes.
-- [ ] Explain whether failure comes from a version range or Python
+  - [x] Distinguish no version satisfying the package range from all matching versions excluding Python.
+  - [x] Distinguish both proven failures from unknown caused by missing metadata.
+  - [x] Test all three cases and verify their separate reason codes.
+- [/] Explain whether failure comes from a version range or Python
       support.
-  - [ ] Attribute each failure to the requested version range, Python support, marker, or missing metadata.
+  - [/] Attribute each failure to the requested version range, Python support, marker, or missing metadata.
 - [ ] Define behavior for direct URLs and local packages with
       unavailable metadata.
   - [ ] Use direct-reference metadata when safely available; do not query PyPI by package name instead.
@@ -715,13 +715,13 @@ automatically.
 - [/] Do not treat missing metadata as proof of compatibility.
   - [x] Failed PyPI queries do not produce a successfully parsed release.
   - [ ] Preserve missing, malformed, unavailable, and stale metadata as typed unknown causes.
-  - [ ] Propagate unknown causes to every affected Python candidate.
-  - [ ] Prevent output formatting from dropping or converting unknown states.
-  - [ ] Test partial metadata availability across multiple dependencies.
-- [ ] Distinguish known incompatibility from unknown compatibility.
-  - [ ] Define decision rules for proven compatible, proven incompatible, unknown, and analysis error.
-  - [ ] Ensure a known hard conflict remains incompatible even if unrelated metadata is unknown.
-  - [ ] Ensure an unknown dependency prevents a candidate from being reported compatible.
+  - [x] Propagate unknown causes to every affected Python candidate.
+  - [x] Prevent output formatting from dropping or converting unknown states.
+  - [x] Test partial metadata availability across multiple dependencies.
+- [/] Distinguish known incompatibility from unknown compatibility.
+  - [x] Define decision rules for proven compatible, proven incompatible, unknown, and analysis error.
+  - [x] Ensure a known hard conflict remains incompatible even if unrelated metadata is unknown.
+  - [x] Ensure an unknown dependency prevents a candidate from being reported compatible.
   - [ ] Expose cause-specific unknown results in human and machine output.
 - [ ] Consider platform-specific wheels and source distributions as a
       later capability.
@@ -961,10 +961,10 @@ automatically.
 
 ### Explanations
 
-- [ ] Identify the package responsible for excluding a Python version.
-  - [ ] Preserve one structured cause for each failed package/candidate pair.
-  - [ ] Rank/display all independent causes without hiding secondary failures.
-  - [ ] Test single-package and multi-package candidate exclusions.
+- [/] Identify the package responsible for excluding a Python version.
+  - [x] Preserve one structured cause for each failed package/candidate pair.
+  - [/] Rank/display all independent causes without hiding secondary failures.
+  - [x] Test single-package and multi-package candidate exclusions.
 - [/] Show the relevant version specifier and marker.
   - [x] Print a dependency's version specifier in the current CLI output.
   - [ ] Print the original normalized version constraint in candidate failure explanations.
@@ -982,10 +982,10 @@ automatically.
   - [ ] Provide a minimal conflict summary and optional verbose dependency chain.
   - [ ] Snapshot-test stable conflict output.
 - [ ] Distinguish compatible, incompatible, and unknown outcomes.
-  - [ ] Define a typed result enum for compatible, incompatible, unknown, and analysis-error states.
-  - [ ] Specify how mixed known/unknown dependencies determine a candidate result.
+  - [/] Define a typed result enum for compatible, incompatible, unknown, and analysis-error states.
+  - [x] Specify how mixed known/unknown dependencies determine a candidate result.
   - [ ] Render each status distinctly in human and JSON output.
-  - [ ] Test all status transitions and ensure unknown never becomes compatible.
+  - [x] Test all status transitions and ensure unknown never becomes compatible.
 - [ ] Warn about missing or stale metadata.
   - [ ] Attach structured warnings for absent `Requires-Python` and other required metadata.
   - [ ] Add fetched/cached timestamps to metadata provenance.
@@ -1129,14 +1129,14 @@ automatically.
 
 ### Quality gates
 
-- [/] Run `cargo fmt`.
-  - [ ] Run `cargo fmt --check` for every Rust implementation commit.
-  - [ ] Format before commit and avoid unrelated formatting-only edits.
+- [x] Run `cargo fmt`.
+  - [x] Run `cargo fmt --check` for every Rust implementation commit.
+  - [x] Format before commit and avoid unrelated formatting-only edits.
 - [x] Run `cargo test`.
-  - [x] Run the Rust unit test suite; the recorded run passed all 92 unit tests.
+  - [x] Run the Rust unit test suite; the recorded run passed all 203 unit tests.
   - [x] Run the Rust doc-test phase; the recorded run completed with no doc tests present.
 - [/] Run `cargo clippy` and address relevant warnings.
-  - [ ] Run `cargo clippy --all-targets --all-features -- -D warnings` or document justified exceptions.
+  - [x] Run `cargo clippy --all-targets --all-features -- -D warnings` or document justified exceptions.
   - [ ] Fix warnings introduced by the change, including unused extra-aware helpers after integration.
   - [ ] Record unrelated baseline warnings rather than expanding an atomic implementation commit.
 - [/] Add unit tests for every new behavior.
@@ -1235,10 +1235,10 @@ automatically.
   - [ ] Define target tag generation for supported interpreter/platform combinations.
   - [ ] Report the exact tag mismatch that rejects a wheel.
   - [ ] Test `abi3`, pure-Python, platform-specific, and incompatible wheels.
-- [/] Distinguish metadata-level compatibility from installability on
+- [x] Distinguish metadata-level compatibility from installability on
   a specific machine.
   - [x] This roadmap states that metadata compatibility does not guarantee installation or runtime success.
-  - [ ] State the same limitation explicitly in the README's user-facing explanation of results.
+  - [x] State the same limitation explicitly in the README's user-facing explanation of results.
 
 ---
 
@@ -1246,7 +1246,7 @@ automatically.
 
 - [/] Improve support for common `pyproject.toml` configurations.
   - [x] Read PEP 621 `project.dependencies`.
-  - [ ] Implement optional groups and `requires-python` as independently verifiable changes.
+  - [x] Implement optional groups and `requires-python` as independently verifiable changes.
   - [ ] Define precedence when `pyproject.toml` coexists with requirements files.
   - [ ] Report unsupported tool/build-system sections instead of treating them as analyzed.
 - [ ] Improve Poetry, PDM, and other ecosystem-specific parsing.
