@@ -75,27 +75,7 @@ pub fn dependency_applies_to_python_version_with_extras(
     python_version: &str,
     extras: &[pep508_rs::ExtraName],
 ) -> Result<bool, String> {
-    let current_python_version = environment.python_version().to_string();
-
-    let full_version = if python_version == current_python_version {
-        environment.python_full_version().to_string()
-    } else {
-        format!("{python_version}.0")
-    };
-
-    let candidate_version = python_version
-        .parse::<Version>()
-        .map_err(|error| format!("Invalid candidate Python version: {error}"))?;
-
-    let candidate_full_version = full_version
-        .parse::<Version>()
-        .map_err(|error| format!("Invalid candidate full Python version: {error}"))?;
-
-    let candidate_environment = environment
-        .clone()
-        .with_python_version(candidate_version)
-        .with_python_full_version(candidate_full_version);
-
+    let candidate_environment = marker_environment_for_python_version(environment, python_version)?;
     dependency_applies_to_environment_with_extras(dependency, &candidate_environment, extras)
 }
 
@@ -104,6 +84,14 @@ pub fn dependency_applies_to_python_version(
     environment: &MarkerEnvironment,
     python_version: &str,
 ) -> Result<bool, String> {
+    let candidate_environment = marker_environment_for_python_version(environment, python_version)?;
+    dependency_applies_to_environment(dependency, &candidate_environment)
+}
+
+fn marker_environment_for_python_version(
+    environment: &MarkerEnvironment,
+    python_version: &str,
+) -> Result<MarkerEnvironment, String> {
     let current_python_version = environment.python_version().to_string();
 
     let full_version = if python_version == current_python_version {
@@ -120,12 +108,14 @@ pub fn dependency_applies_to_python_version(
         .parse::<Version>()
         .map_err(|error| format!("Invalid candidate full Python version: {error}"))?;
 
-    let candidate_environment = environment
-        .clone()
-        .with_python_version(candidate_version)
-        .with_python_full_version(candidate_full_version);
+    let mut candidate_environment = environment.clone().with_python_version(candidate_version);
+    // CPython's implementation version follows its Python language version.
+    if environment.implementation_name() == "cpython" {
+        candidate_environment =
+            candidate_environment.with_implementation_version(candidate_full_version.clone());
+    }
 
-    dependency_applies_to_environment(dependency, &candidate_environment)
+    Ok(candidate_environment.with_python_full_version(candidate_full_version))
 }
 
 pub fn discover_dependencies(project_path: &Path) -> Result<Vec<Dependency>, String> {
