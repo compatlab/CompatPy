@@ -3695,6 +3695,144 @@ dependencies = ["requests>=2.0"]
         assert_eq!(environment.python_full_version().to_string(), "3.9.9");
     }
 
+    fn test_dependency_with_marker(marker: impl Into<String>) -> Dependency {
+        Dependency {
+            name: "example".to_owned(),
+            extras: vec![],
+            specifier: None,
+            url: None,
+            marker: Some(marker.into()),
+            source: std::path::PathBuf::from("requirements.txt"),
+        }
+    }
+
+    #[test]
+    fn candidate_implementation_version_checks_cpython_minor_boundary() {
+        let dependency = test_dependency_with_marker("implementation_version < '3.10'");
+        let environment = test_marker_environment_with_full_version("3.12.4");
+        let original = environment.clone();
+
+        assert!(
+            !crate::dependencies::dependency_applies_to_python_version(
+                &dependency,
+                &environment,
+                "3.12",
+            )
+            .unwrap()
+        );
+        assert!(
+            crate::dependencies::dependency_applies_to_python_version(
+                &dependency,
+                &environment,
+                "3.9",
+            )
+            .unwrap()
+        );
+        assert_eq!(environment, original);
+    }
+
+    #[test]
+    fn candidate_implementation_version_uses_exact_or_representative_cpython_patch() {
+        let environment = test_marker_environment_with_full_version("3.9.9");
+        let original = environment.clone();
+
+        for (candidate, full_version) in [("3.9", "3.9.9"), ("3.12", "3.12.0")] {
+            let dependency = test_dependency_with_marker(format!(
+                "implementation_name == 'cpython' and platform_python_implementation == 'CPython' and \
+                 implementation_version == '{full_version}' and python_version == '{candidate}' and \
+                 python_full_version == '{full_version}'"
+            ));
+
+            assert!(
+                crate::dependencies::dependency_applies_to_python_version(
+                    &dependency,
+                    &environment,
+                    candidate,
+                )
+                .unwrap(),
+                "expected CPython candidate {candidate} to use {full_version}"
+            );
+        }
+        assert_eq!(environment, original);
+    }
+
+    #[test]
+    fn candidate_implementation_version_respects_active_extras() {
+        let dependency =
+            test_dependency_with_marker("implementation_version < '3.10' and extra == 'feature'");
+        let environment = test_marker_environment_with_full_version("3.12.4");
+        let feature = ["feature".parse::<pep508_rs::ExtraName>().unwrap()];
+        let docs = ["docs".parse::<pep508_rs::ExtraName>().unwrap()];
+
+        for (candidate, extras, expected) in [
+            ("3.12", &feature, false),
+            ("3.9", &docs, false),
+            ("3.9", &feature, true),
+        ] {
+            assert_eq!(
+                crate::dependencies::dependency_applies_to_python_version_with_extras(
+                    &dependency,
+                    &environment,
+                    candidate,
+                    extras,
+                )
+                .unwrap(),
+                expected,
+                "unexpected marker result for Python {candidate}, extras {extras:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn candidate_implementation_version_preserves_non_cpython_version_and_identity() {
+        let environment = test_marker_environment_with_full_version("3.9.9")
+            .with_implementation_name("pypy")
+            .with_platform_python_implementation("PyPy")
+            .with_implementation_version("7.3.9".parse::<pep440_rs::Version>().unwrap());
+        let original = environment.clone();
+        let feature = ["feature".parse::<pep508_rs::ExtraName>().unwrap()];
+        let docs = ["docs".parse::<pep508_rs::ExtraName>().unwrap()];
+
+        for (candidate, full_version) in [("3.9", "3.9.9"), ("3.12", "3.12.0")] {
+            let marker = format!(
+                "implementation_name == 'pypy' and platform_python_implementation == 'PyPy' and \
+                 implementation_version == '7.3.9' and python_version == '{candidate}' and \
+                 python_full_version == '{full_version}'"
+            );
+            let dependency = test_dependency_with_marker(&marker);
+            assert!(
+                crate::dependencies::dependency_applies_to_python_version(
+                    &dependency,
+                    &environment,
+                    candidate,
+                )
+                .unwrap()
+            );
+
+            let dependency =
+                test_dependency_with_marker(format!("{marker} and extra == 'feature'"));
+            assert!(
+                crate::dependencies::dependency_applies_to_python_version_with_extras(
+                    &dependency,
+                    &environment,
+                    candidate,
+                    &feature,
+                )
+                .unwrap()
+            );
+            assert!(
+                !crate::dependencies::dependency_applies_to_python_version_with_extras(
+                    &dependency,
+                    &environment,
+                    candidate,
+                    &docs,
+                )
+                .unwrap()
+            );
+        }
+        assert_eq!(environment, original);
+    }
+
     // Verify dependency-marker behavior for marker returns error for invalid expression.
 
     #[test]

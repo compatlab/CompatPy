@@ -557,6 +557,33 @@ mod tests {
     }
 
     #[test]
+    fn candidate_implementation_version_controls_cli_compatibility() {
+        let project = temp_project("example; implementation_version < '3.10'\n");
+        let target = target_environment_file(&project, full_target_json());
+        let args = vec![
+            project.display().to_string(),
+            "--target-environment".to_owned(),
+            target.display().to_string(),
+            "--min-python".to_owned(),
+            "3.9".to_owned(),
+            "--max-python".to_owned(),
+            "3.12".to_owned(),
+        ];
+        let mut stdout = Vec::new();
+        let mut stderr = Vec::new();
+
+        let status = run(&args, &mut stdout, &mut stderr, |_| {
+            Ok(metadata(Some(">=3.12")))
+        });
+
+        let stdout = String::from_utf8(stdout).unwrap();
+        fs::remove_dir_all(project).unwrap();
+        assert_eq!(status, 0, "{}", String::from_utf8_lossy(&stderr));
+        assert!(stdout.contains("  Python 3.9: incompatible"), "{stdout}");
+        assert!(stdout.contains("  Python 3.12: compatible"), "{stdout}");
+    }
+
+    #[test]
     fn marker_analysis_preserves_unmarked_dependencies_in_candidate_result() {
         let project = temp_project("example>=1\nconditional; python_version < \"3.10\"\n");
         let target = target_environment_file(&project, full_target_json());

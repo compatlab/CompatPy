@@ -224,6 +224,12 @@ When an explicit target environment is supplied, marker evaluation uses its exac
 `python_full_version` for the candidate matching that environment's `python_version`. Other
 minor candidates use their `.0` representative for `python_full_version`.
 
+For CPython (`implementation_name = "cpython"`), the candidate's `implementation_version`
+follows that same `python_full_version`, including the exact target patch when the minor
+version matches. For other implementations, the supplied `implementation_version` is
+preserved because their release version cannot be inferred from the Python language version
+alone. The implementation identity and other target marker fields remain unchanged.
+
 For each discovered dependency, CompatPy:
 
 1. Queries the package's JSON metadata on PyPI.
